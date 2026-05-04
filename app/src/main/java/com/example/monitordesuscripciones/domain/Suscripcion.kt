@@ -9,7 +9,12 @@ import java.time.temporal.ChronoUnit
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 @JsonClassDiscriminator("type")
-abstract class Suscripcion {
+abstract class Suscripcion(
+    nombre1: String,
+    costo1: Double,
+    fechaInicio1: LocalDate,
+    activa1: Boolean
+) {
     abstract var nombre: String
     abstract var costo: Double
     @Serializable(with = LocalDateSerializer::class)
