@@ -8,22 +8,29 @@ class GestorSuscripciones(private val recordatorio: Recordatorio) {
     private val _suscripciones = MutableStateFlow<List<Suscripcion>>(emptyList())
     val suscripciones: StateFlow<List<Suscripcion>> = _suscripciones.asStateFlow()
 
+    fun setSuscripciones(nuevas: List<Suscripcion>) {
+        _suscripciones.value = nuevas
+    }
+
     fun agregar(s: Suscripcion) {
         _suscripciones.value = _suscripciones.value + s
     }
 
-    fun eliminar(s: Suscripcion) {
-        _suscripciones.value = _suscripciones.value - s
+    fun eliminarPorId(id: String) {
+        _suscripciones.value = _suscripciones.value.filterNot { it.id == id }
     }
 
-    fun cancelar(s: Suscripcion) {
-        s.activa = false
-        _suscripciones.value = _suscripciones.value.map { if (it == s) s else it }
+    fun cambiarEstado(id: String, activa: Boolean) {
+        _suscripciones.value = _suscripciones.value.map { suscripcion ->
+            if (suscripcion.id == id) {
+                suscripcion.activa = activa
+            }
+            suscripcion
+        }
     }
 
-    fun reactivar(s: Suscripcion) {
-        s.activa = true
-        _suscripciones.value = _suscripciones.value.map { if (it == s) s else it }
+    fun obtenerPorId(id: String): Suscripcion? {
+        return _suscripciones.value.firstOrNull { it.id == id }
     }
 
     fun gastoMensualTotal(): Double {
@@ -37,8 +44,11 @@ class GestorSuscripciones(private val recordatorio: Recordatorio) {
     }
 
     fun verificarRecordatorios() {
-        proximosPagos(3).forEach { s ->
-            recordatorio.notificar("⚠️ ${s.nombre} vence en ${s.diasHastaProximoPago()} días.")
+        proximosPagos(3).forEach { suscripcion ->
+            val dias = suscripcion.diasHastaProximoPago()
+            if (dias != null && dias in 0..3) {
+                recordatorio.notificar("${suscripcion.nombre} se cobra en $dias dias.")
+            }
         }
     }
 }

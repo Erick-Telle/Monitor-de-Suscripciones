@@ -4,14 +4,16 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
+@Serializable
 @SerialName("anual")
 class SuscripcionAnual(
+    override val id: String = Suscripcion.nuevoId(),
     override var nombre: String,
     override var costo: Double,
     @Serializable(with = LocalDateSerializer::class)
     override var fechaInicio: LocalDate,
     override var activa: Boolean = true
-) : Suscripcion(nombre, costo, fechaInicio, activa) {
+) : Suscripcion() {
 
     override fun calcularProximoPago(): LocalDate? {
         if (!activa) return null
@@ -24,4 +26,6 @@ class SuscripcionAnual(
     }
 
     override fun costoMensualEquivalente() = costo / 12.0
+
+    override fun tipoCiclo(): String = "Anual"
 }

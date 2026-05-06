@@ -5,15 +5,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonClassDiscriminator
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.util.UUID
 
 @OptIn(ExperimentalSerializationApi::class)
+@Serializable
 @JsonClassDiscriminator("type")
-abstract class Suscripcion(
-    nombre1: String,
-    costo1: Double,
-    fechaInicio1: LocalDate,
-    activa1: Boolean
-) {
+abstract class Suscripcion {
+    abstract val id: String
     abstract var nombre: String
     abstract var costo: Double
     @Serializable(with = LocalDateSerializer::class)
@@ -22,10 +20,14 @@ abstract class Suscripcion(
 
     fun diasHastaProximoPago(): Long? {
         val proximo = calcularProximoPago() ?: return null
-        val hoy = LocalDate.now()
-        return ChronoUnit.DAYS.between(hoy, proximo)
+        return ChronoUnit.DAYS.between(LocalDate.now(), proximo)
     }
 
     abstract fun calcularProximoPago(): LocalDate?
     abstract fun costoMensualEquivalente(): Double
+    abstract fun tipoCiclo(): String
+
+    companion object {
+        fun nuevoId(): String = UUID.randomUUID().toString()
+    }
 }

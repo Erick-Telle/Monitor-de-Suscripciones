@@ -2,11 +2,15 @@ package com.example.monitordesuscripciones.data
 
 import android.content.Context
 import com.example.monitordesuscripciones.domain.*
-import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
+import kotlinx.serialization.PolymorphicSerializer
+import kotlinx.serialization.encodeToString
 
 private val module = SerializersModule {
     polymorphic(Suscripcion::class) {
@@ -19,21 +23,25 @@ private val module = SerializersModule {
 private val json = Json {
     ignoreUnknownKeys = true
     serializersModule = module
+    classDiscriminator = "type"
+    prettyPrint = true
 }
 
 class SuscripcionRepository(private val context: Context) {
+    private val fileName = "suscripciones.json"
+    private val listSerializer = ListSerializer(PolymorphicSerializer(Suscripcion::class))
 
-    fun guardar(suscripciones: List<Suscripcion>) {
-        val jsonString = json.encodeToString(suscripciones)
-        context.openFileOutput("suscripciones.json", Context.MODE_PRIVATE).use {
-            it.write(jsonString.toByteArray())
+    suspend fun guardar(suscripciones: List<Suscripcion>) = withContext(Dispatchers.IO) {
+        val jsonString = json.encodeToString(listSerializer, suscripciones)
+        context.openFileOutput(fileName, Context.MODE_PRIVATE).use { output ->
+            output.write(jsonString.toByteArray())
         }
     }
 
-    fun cargar(): List<Suscripcion> {
-        return try {
-            val jsonString = context.openFileInput("suscripciones.json").bufferedReader().readText()
-            json.decodeFromString<List<Suscripcion>>(jsonString)
+    suspend fun cargar(): List<Suscripcion> = withContext(Dispatchers.IO) {
+        try {
+            val jsonString = context.openFileInput(fileName).bufferedReader().use { it.readText() }
+            json.decodeFromString(listSerializer, jsonString)
         } catch (e: Exception) {
             emptyList()
         }
