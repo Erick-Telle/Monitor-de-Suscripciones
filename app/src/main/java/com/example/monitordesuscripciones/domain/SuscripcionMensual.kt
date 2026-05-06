@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import kotlin.math.min
 
+
 @SerialName("mensual")
 class SuscripcionMensual(
     override var nombre: String,

@@ -7,7 +7,6 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalSerializationApi::class)
-@Serializable
 @JsonClassDiscriminator("type")
 abstract class Suscripcion(
     nombre1: String,
@@ -23,7 +22,8 @@ abstract class Suscripcion(
 
     fun diasHastaProximoPago(): Long? {
         val proximo = calcularProximoPago() ?: return null
-        return ChronoUnit.DAYS.between(LocalDate.now(), proximo)
+        val hoy = LocalDate.now()
+        return ChronoUnit.DAYS.between(hoy, proximo)
     }
 
     abstract fun calcularProximoPago(): LocalDate?
